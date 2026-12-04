@@ -38,6 +38,6 @@ public class Order {
     }
 
     public enum OrderStatus {
-        PENDING, CONFIRMED, CANCELLED;
+        PENDING, CONFIRMED, CANCELLED
     }
 }

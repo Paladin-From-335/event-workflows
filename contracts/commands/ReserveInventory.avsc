@@ -1,0 +1,52 @@
+{
+  "type": "record",
+  "name": "ReserveInventory",
+  "namespace": "com.eventworkflows.contracts.commands",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": {"type": "string", "logicalType": "uuid"}
+    },
+    {
+      "name": "eventType",
+      "type": "string",
+      "default": "ReserveInventory"
+    },
+    {
+      "name": "schemaVersion",
+      "type": "int",
+      "default": 1
+    },
+    {
+      "name": "orderId",
+      "type": "long"
+    },
+    {
+      "name": "occurredAt",
+      "type": {"type": "long", "logicalType": "timestamp-millis"}
+    },
+    {
+      "name": "data",
+      "type": {
+        "type": "record",
+        "name": "ReserveInventoryData",
+        "fields": [
+          {
+            "name": "items",
+            "type": {
+              "type": "array",
+              "items": {
+                "type": "record",
+                "name": "ReservationItemData",
+                "fields": [
+                  {"name": "productId", "type": "long"},
+                  {"name": "quantity", "type": "int"}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

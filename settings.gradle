@@ -1,0 +1,5 @@
+rootProject.name = 'event-workflows'
+
+include 'services:order-service'
+include 'services:inventory-service'
+include 'services:payment-service'

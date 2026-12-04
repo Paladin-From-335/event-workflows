@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "PaymentFailed",
+  "namespace": "com.eventworkflows.contracts.events.payment",
+  "fields": [
+    {"name": "eventId", "type": {"type": "string", "logicalType": "uuid"}},
+    {"name": "eventType", "type": "string", "default": "PaymentFailed"},
+    {"name": "schemaVersion", "type": "int", "default": 1},
+    {"name": "orderId", "type": "long"},
+    {"name": "occurredAt", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {
+      "name": "data",
+      "type": {
+        "type": "record",
+        "name": "PaymentFailedData",
+        "fields": [
+          {"name": "paymentId", "type": "long"},
+          {"name": "reason", "type": "string"}
+        ]
+      }
+    }
+  ]
+}

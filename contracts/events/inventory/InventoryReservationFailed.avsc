@@ -1,0 +1,22 @@
+{
+  "type": "record",
+  "name": "InventoryReservationFailed",
+  "namespace": "com.eventworkflows.contracts.events.inventory",
+  "fields": [
+    {"name": "eventId", "type": {"type": "string", "logicalType": "uuid"}},
+    {"name": "eventType", "type": "string", "default": "InventoryReservationFailed"},
+    {"name": "schemaVersion", "type": "int", "default": 1},
+    {"name": "orderId", "type": "long"},
+    {"name": "occurredAt", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {
+      "name": "data",
+      "type": {
+        "type": "record",
+        "name": "InventoryReservationFailedData",
+        "fields": [
+          {"name": "reason", "type": "string"}
+        ]
+      }
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 package com.learn.inventory.kafka.consumer;
 
 import com.eventworkflows.contracts.commands.ReserveInventory;
-import com.learn.inventory.mapper.InventoryCommandMapper;
+import com.learn.inventory.kafka.mapper.InventoryCommandMapper;
+import com.learn.inventory.kafka.mapper.InventoryEventMapper;
+import com.learn.inventory.kafka.producer.InventoryProducer;
 import com.learn.inventory.service.InventoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,8 +17,10 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class InventoryCommandConsumer {
 
-    private final InventoryService service;
-    private final InventoryCommandMapper mapper;
+    private final InventoryService inventoryService;
+    private final InventoryCommandMapper commandMapper;
+    private final InventoryProducer inventoryProducer;
+    private final InventoryEventMapper eventMapper;
 
     @KafkaListener(topics = "workflow.commands")
     public void consume(ConsumerRecord<String, SpecificRecord> record) {
@@ -30,7 +34,8 @@ public class InventoryCommandConsumer {
 
     private void handleReserveInventory(ReserveInventory command) {
         log.info("Reserving inventory for orderId={}", command.getOrderId());
-        service.reserve(mapper.toReserveRequest(command));
-        log.info("Inventory reserved for orderId={}", command.getOrderId());
+        inventoryService.reserve(commandMapper.toReserveRequest(command));
+
+        inventoryProducer.publishInventoryReserved(eventMapper.toInventoryReserved(command.getOrderId()));
     }
 }

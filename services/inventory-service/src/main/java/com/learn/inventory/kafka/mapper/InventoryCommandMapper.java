@@ -1,4 +1,4 @@
-package com.learn.inventory.mapper;
+package com.learn.inventory.kafka.mapper;
 
 import com.eventworkflows.contracts.commands.ReserveInventory;
 import com.learn.inventory.model.ReservationItemRequest;

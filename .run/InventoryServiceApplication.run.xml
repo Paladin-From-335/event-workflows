@@ -8,6 +8,7 @@
       <option name="environmentVariables" />
     </selectedOptions>
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.learn.inventory.InventoryServiceApplication" />
+    <option name="VM_PARAMETERS" value="-Dorg.apache.avro.SERIALIZABLE_PACKAGES=com.eventworkflows.contracts.commands,com.eventworkflows.contracts.events.order,com.eventworkflows.contracts.events.inventory,com.eventworkflows.contracts.events.payment" />
     <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$/services/inventory-service" />
     <method v="2">
       <option name="Make" enabled="true" />

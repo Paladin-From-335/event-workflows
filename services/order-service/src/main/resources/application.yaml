@@ -26,6 +26,8 @@ spring:
         value.subject.name.strategy: io.confluent.kafka.serializers.subject.TopicRecordNameStrategy
         auto.register.schemas: false
     consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
       properties:

@@ -1,5 +1,6 @@
 package com.learn.order.kafka.producer;
 
+import com.eventworkflows.contracts.commands.ProcessPayment;
 import com.eventworkflows.contracts.commands.ReserveInventory;
 import com.eventworkflows.contracts.events.order.OrderCreated;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,10 @@ public class OrderProducer {
     }
 
     public void publishReserveInventory(ReserveInventory command) {
+        publish("workflow.commands", command.getOrderId(), command);
+    }
+
+    public void publishProcessPayment(ProcessPayment command) {
         publish("workflow.commands", command.getOrderId(), command);
     }
 

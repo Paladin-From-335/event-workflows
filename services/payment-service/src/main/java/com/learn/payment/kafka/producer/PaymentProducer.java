@@ -15,7 +15,7 @@ public class PaymentProducer {
     private final KafkaTemplate<String, SpecificRecord> kafkaTemplate;
 
     public void publishPaymentSucceeded(PaymentSucceeded event) {
-        kafkaTemplate.send("payment.events", String.valueOf(event.getOrderId()), event)
+        kafkaTemplate.send("payments.events", String.valueOf(event.getOrderId()), event)
                 .whenComplete((res, ex) -> {
                     if (ex != null) {
                         log.error("Failed to publish PaymentSucceeded", ex);

@@ -10,7 +10,7 @@ public class KafkaTopicConfig {
 
     @Bean
     public NewTopic paymentEvents() {
-        return TopicBuilder.name("payment.events")
+        return TopicBuilder.name("payments.events")
                 .partitions(3)
                 .replicas(1).build();
     }

@@ -1,0 +1,39 @@
+package com.learn.order.kafka.consumer;
+
+import com.eventworkflows.contracts.events.inventory.InventoryReserved;
+import com.eventworkflows.contracts.events.payment.PaymentSucceeded;
+import com.learn.order.kafka.mapper.OrderEventMapper;
+import com.learn.order.kafka.producer.OrderProducer;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.avro.specific.SpecificRecord;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+@Component
+@Slf4j
+@RequiredArgsConstructor
+public class OrderEventConsumer {
+
+    private final OrderProducer orderProducer;
+    private final OrderEventMapper eventMapper;
+
+    @KafkaListener(topics = {"inventory.events", "payments.events"})
+    public void consume(ConsumerRecord<String, SpecificRecord> record) {
+        switch (record.value()) {
+            case InventoryReserved e -> handleInventoryReserved(e);
+            case PaymentSucceeded e -> handlePaymentSucceeded(e);
+            default -> log.debug("Ignoring event from topic={}", record.topic());
+        }
+    }
+
+    private void handleInventoryReserved(InventoryReserved event) {
+        log.info("Inventory reserved for orderId={}", event.getOrderId());
+        orderProducer.publishProcessPayment(eventMapper.toProcessPayment(event.getOrderId()));
+    }
+
+    private void handlePaymentSucceeded(PaymentSucceeded event) {
+        log.info("Payment succeeded for orderId={}", event.getOrderId());
+    }
+}

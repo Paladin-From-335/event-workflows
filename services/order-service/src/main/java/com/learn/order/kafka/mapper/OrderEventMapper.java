@@ -1,5 +1,6 @@
 package com.learn.order.kafka.mapper;
 
+import com.eventworkflows.contracts.commands.ProcessPayment;
 import com.eventworkflows.contracts.commands.ReservationItemData;
 import com.eventworkflows.contracts.commands.ReserveInventory;
 import com.eventworkflows.contracts.commands.ReserveInventoryData;
@@ -44,6 +45,14 @@ public class OrderEventMapper {
                 .setOrderId(order.getId())
                 .setOccurredAt(Instant.now())
                 .setData(ReserveInventoryData.newBuilder().setItems(items).build())
+                .build();
+    }
+
+    public ProcessPayment toProcessPayment(Long orderId) {
+        return ProcessPayment.newBuilder()
+                .setEventId(UUID.randomUUID())
+                .setOrderId(orderId)
+                .setOccurredAt(Instant.now())
                 .build();
     }
 }

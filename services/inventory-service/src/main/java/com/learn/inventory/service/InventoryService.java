@@ -40,7 +40,7 @@ public class InventoryService {
     @Transactional
     public void release(Long orderId) {
         Reservation reservation = reservationRepo.findByOrderIdForUpdate(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Reservation's not found :" + orderId));
+                .orElseThrow(() -> new EntityNotFoundException("Reservation not found for order: " + orderId));
         if (reservation.getStatus() == Reservation.Status.RELEASED) return;
 
         //consistent locking order reduces risks of deadlocks
@@ -52,13 +52,4 @@ public class InventoryService {
         }
         reservation.setStatus(Reservation.Status.RELEASED);
     }
-
-    public Stock getStock(Long productId) {
-        return stockRepo.findById(productId).orElseThrow();
-    }
-
-    public Reservation getReservation(Long orderId) {
-        return reservationRepo.findByOrderId(orderId).orElseThrow();
-    }
-
 }

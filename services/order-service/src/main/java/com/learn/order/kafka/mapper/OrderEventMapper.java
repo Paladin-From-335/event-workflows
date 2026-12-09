@@ -4,6 +4,7 @@ import com.eventworkflows.contracts.commands.ProcessPayment;
 import com.eventworkflows.contracts.commands.ReservationItemData;
 import com.eventworkflows.contracts.commands.ReserveInventory;
 import com.eventworkflows.contracts.commands.ReserveInventoryData;
+import com.eventworkflows.contracts.events.order.OrderConfirmed;
 import com.eventworkflows.contracts.events.order.OrderCreated;
 import com.eventworkflows.contracts.events.order.OrderCreatedData;
 import com.eventworkflows.contracts.events.order.OrderItemData;
@@ -50,6 +51,14 @@ public class OrderEventMapper {
 
     public ProcessPayment toProcessPayment(Long orderId) {
         return ProcessPayment.newBuilder()
+                .setEventId(UUID.randomUUID())
+                .setOrderId(orderId)
+                .setOccurredAt(Instant.now())
+                .build();
+    }
+
+    public OrderConfirmed toOrderConfirmed(Long orderId) {
+        return OrderConfirmed.newBuilder()
                 .setEventId(UUID.randomUUID())
                 .setOrderId(orderId)
                 .setOccurredAt(Instant.now())

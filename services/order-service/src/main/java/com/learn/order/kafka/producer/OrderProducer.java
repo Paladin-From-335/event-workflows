@@ -2,6 +2,7 @@ package com.learn.order.kafka.producer;
 
 import com.eventworkflows.contracts.commands.ProcessPayment;
 import com.eventworkflows.contracts.commands.ReserveInventory;
+import com.eventworkflows.contracts.events.order.OrderConfirmed;
 import com.eventworkflows.contracts.events.order.OrderCreated;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,10 @@ public class OrderProducer {
         publish("orders.events", event.getOrderId(), event);
     }
 
+    public void publishOrderConfirmed(OrderConfirmed event) {
+        publish("orders.events", event.getOrderId(), event);
+    }
+
     public void publishReserveInventory(ReserveInventory command) {
         publish("workflow.commands", command.getOrderId(), command);
     }
@@ -35,8 +40,10 @@ public class OrderProducer {
                         log.error("Failed to publish to {}", topic, ex);
                         return;
                     }
-                    log.info("Published to topic={}, partition={}, offset={}",
-                            topic, res.getRecordMetadata().partition(), res.getRecordMetadata().offset());
+                    var metadata = res.getRecordMetadata();
+                    log.info("Published {} for orderId={} to topic={}, partition={}, offset={}",
+                            record.getSchema().getName(), orderId, topic,
+                            metadata.partition(), metadata.offset());
                 });
     }
 }

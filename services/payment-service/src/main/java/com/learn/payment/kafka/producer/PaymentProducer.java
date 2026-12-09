@@ -23,7 +23,8 @@ public class PaymentProducer {
                     }
 
                     var metadata = res.getRecordMetadata();
-                    log.info("Publish to topic={}, partition={}, offset={}",
+                    log.info("Published {} for orderId={} to topic={}, partition={}, offset={}",
+                            event.getSchema().getName(), event.getOrderId(),
                             metadata.topic(), metadata.partition(), metadata.offset());
                 });
     }

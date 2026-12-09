@@ -28,7 +28,7 @@ public class Order {
 
     @Enumerated(EnumType.STRING)
     @Builder.Default
-    private OrderStatus status = OrderStatus.PENDING;
+    private Status status = Status.PENDING;
 
     private Instant createdAt;
 
@@ -37,7 +37,7 @@ public class Order {
         item.setOrder(this);
     }
 
-    public enum OrderStatus {
+    public enum Status {
         PENDING, CONFIRMED, CANCELLED
     }
 }

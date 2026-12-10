@@ -3,6 +3,9 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
-
   flyway:
     enabled: true
+  kafka:
+    producer:
+      properties:
+        auto.register.schemas: true

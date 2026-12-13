@@ -32,7 +32,8 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public OrderResponse getOrderById(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.OK)
+    public OrderResponse getOrder(@PathVariable Long id) {
         return orderMapper.toResponse(orderService.getOrderById(id));
     }
 }

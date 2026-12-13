@@ -38,7 +38,6 @@ public class OrderServiceTest {
         Order order = Order.builder().id(orderId).status(Order.Status.PENDING).build();
 
         when(orderRepo.findById(orderId)).thenReturn(Optional.of(order));
-
         orderService.confirmOrder(orderId);
 
         assertThat(order.getStatus()).isEqualTo(Order.Status.CONFIRMED);
@@ -60,7 +59,7 @@ public class OrderServiceTest {
     }
 
     @Test
-    void confirmOrder_notExists() {
+    void confirmOrder_doesNotExist() {
         Long orderId = 1L;
         when(orderRepo.findById(orderId)).thenReturn(Optional.empty());
 
@@ -77,7 +76,6 @@ public class OrderServiceTest {
                 new OrderItemRequest(2L, 3)));
 
         when(orderRepo.save(any(Order.class))).thenAnswer(i -> i.getArgument(0));
-
         Order order = orderService.createOrder(request);
 
         assertAll(
@@ -88,7 +86,6 @@ public class OrderServiceTest {
                         .containsExactlyInAnyOrder(tuple(1L, 2), tuple(2L, 3)),
                 () -> assertThat(order.getItems()).allSatisfy(i -> assertThat(i.getOrder()).isSameAs(order))
         );
-
         verify(orderRepo).save(order);
     }
 

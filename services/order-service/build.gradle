@@ -115,3 +115,11 @@ sourceSets {
 tasks.named('compileJava') {
     dependsOn tasks.named('generateAvro')
 }
+
+tasks.named('bootBuildImage') {
+    imageName = "event-workflows/${project.name}:local"
+
+    environment = [
+            'BP_JVM_VERSION': '25'
+    ]
+}

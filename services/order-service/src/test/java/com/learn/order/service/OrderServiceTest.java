@@ -20,6 +20,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -87,6 +88,37 @@ public class OrderServiceTest {
                 () -> assertThat(order.getItems()).allSatisfy(i -> assertThat(i.getOrder()).isSameAs(order))
         );
         verify(orderRepo).save(order);
+    }
+
+    @Test
+    void cancelOrder() {
+        Order order = Order.builder().id(1L).status(Order.Status.PENDING).build();
+
+        when(orderRepo.findById(1L)).thenReturn(Optional.of(order));
+
+        orderService.cancelOrder(1L);
+        assertThat(order.getStatus()).isEqualTo(Order.Status.CANCELLED);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Order.Status.class, names = {"CONFIRMED", "CANCELLED"})
+    void cancelOrder_nonPending(Order.Status status) {
+        Order order = Order.builder().id(1L).status(status).build();
+
+        when(orderRepo.findById(1L)).thenReturn(Optional.of(order));
+        assertAll(
+                () -> assertThatThrownBy(() -> orderService.cancelOrder(1L))
+                        .isInstanceOf(IllegalStateException.class),
+                () -> assertThat(order.getStatus()).isEqualTo(status)
+        );
+    }
+
+    @Test
+    void cancelOrder_doesNotExist() {
+        when(orderRepo.findById(anyLong())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> orderService.cancelOrder(1L))
+                .isInstanceOf(EntityNotFoundException.class);
     }
 
 }

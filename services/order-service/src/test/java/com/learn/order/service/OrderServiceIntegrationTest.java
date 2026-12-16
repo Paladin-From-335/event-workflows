@@ -90,4 +90,13 @@ public class OrderServiceIntegrationTest {
         assertThat(orderRepo.findById(orderId).orElseThrow().getStatus()).isEqualTo(status);
     }
 
+    @Test
+    void cancelOrder() {
+        Order order = orderRepo.save(Order.builder().status(Order.Status.PENDING).build());
+
+        orderService.cancelOrder(order.getId());
+        Order persistedOrder = orderRepo.findById(order.getId()).orElseThrow();
+
+        assertThat(persistedOrder.getStatus()).isEqualTo(Order.Status.CANCELLED);
+    }
 }

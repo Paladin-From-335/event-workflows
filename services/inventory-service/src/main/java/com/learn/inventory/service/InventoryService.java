@@ -1,5 +1,6 @@
 package com.learn.inventory.service;
 
+import com.learn.inventory.exception.InsufficientStockException;
 import com.learn.inventory.model.*;
 import com.learn.inventory.repo.ReservationRepo;
 import com.learn.inventory.repo.StockRepo;
@@ -28,7 +29,7 @@ public class InventoryService {
         var items = request.items().stream().sorted(Comparator.comparing(ReservationItemRequest::productId)).toList();
         for (var item : items) {
             int updated = stockRepo.reserve(item.productId(), item.quantity());
-            if (updated == 0) throw new IllegalStateException("Insufficient stock for product: " + item.productId());
+            if (updated == 0) throw new InsufficientStockException(item.productId(), item.quantity());
             ReservationItem reservationItem = ReservationItem.builder()
                     .stock(stockRepo.getReferenceById(item.productId()))
                     .quantity(item.quantity()).build();

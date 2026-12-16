@@ -1,6 +1,7 @@
 package com.learn.inventory.service;
 
 import com.learn.inventory.config.PostgresTestConfiguration;
+import com.learn.inventory.exception.InsufficientStockException;
 import com.learn.inventory.model.Reservation;
 import com.learn.inventory.model.ReservationItemRequest;
 import com.learn.inventory.model.ReserveRequest;
@@ -91,7 +92,7 @@ public class InventoryServiceIntegrationTest {
         var exception = catchThrowable(() -> inventoryService.reserve(request));
 
         assertAll(
-                () -> assertThat(exception).isInstanceOf(IllegalStateException.class),
+                () -> assertThat(exception).isInstanceOf(InsufficientStockException.class),
                 () -> assertThat(getAvailableQuantity(1L)).isEqualTo(10),
                 () -> assertThat(getAvailableQuantity(2L)).isEqualTo(20),
                 () -> assertThat(reservationRepo.findByOrderId(orderId)).isEmpty()
@@ -120,7 +121,7 @@ public class InventoryServiceIntegrationTest {
 
             assertAll(
                     () -> assertThat(Arrays.asList(fail1, fail2))
-                            .containsExactlyInAnyOrder(null, IllegalStateException.class),
+                            .containsExactlyInAnyOrder(null, InsufficientStockException.class),
                     () -> assertThat(getAvailableQuantity(1L)).isEqualTo(3),
                     () -> assertThat(reservationRepo.count()).isEqualTo(1)
             );

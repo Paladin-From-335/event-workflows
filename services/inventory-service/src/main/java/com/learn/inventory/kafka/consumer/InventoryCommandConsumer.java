@@ -1,6 +1,7 @@
 package com.learn.inventory.kafka.consumer;
 
 import com.eventworkflows.contracts.commands.ReserveInventory;
+import com.learn.inventory.exception.InsufficientStockException;
 import com.learn.inventory.kafka.mapper.InventoryCommandMapper;
 import com.learn.inventory.kafka.mapper.InventoryEventMapper;
 import com.learn.inventory.kafka.producer.InventoryProducer;
@@ -33,9 +34,16 @@ public class InventoryCommandConsumer {
     }
 
     private void handleReserveInventory(ReserveInventory command) {
-        log.info("Reserving inventory for orderId={}", command.getOrderId());
-        inventoryService.reserve(commandMapper.toReserveRequest(command));
-
-        inventoryProducer.publishInventoryReserved(eventMapper.toInventoryReserved(command.getOrderId()));
+        Long orderId = command.getOrderId();
+        log.info("Reserving inventory for orderId={}", orderId);
+        try {
+            inventoryService.reserve(commandMapper.toReserveRequest(command));
+        } catch (InsufficientStockException e) {
+            log.info("Reservation rejected for orderId={}: {}", orderId, e.getMessage());
+            inventoryProducer.publishInventoryReservationFailed(
+                    eventMapper.toInventoryReservationFailed(orderId, e.getMessage()));
+            return;
+        }
+        inventoryProducer.publishInventoryReserved(eventMapper.toInventoryReserved(orderId));
     }
 }

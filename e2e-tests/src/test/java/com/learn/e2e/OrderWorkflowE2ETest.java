@@ -110,17 +110,17 @@ class OrderWorkflowE2ETest {
                 .withStartupTimeout(Duration.ofMinutes(2));
     }
 
-    private Long createOrder() throws Exception {
+    private Long createOrder(Long productId, int quantity) throws Exception {
         String body = """
                 {
                     "items": [
                         {
-                            "productId": 1,
-                            "quantity": 2
+                            "productId": %d,
+                            "quantity": %d
                         }
                     ]
                 }
-                """;
+                """.formatted(productId, quantity);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(ordersUrl()))
@@ -150,12 +150,8 @@ class OrderWorkflowE2ETest {
         return "http://%s:%d/orders".formatted(ORDER_SERVICE.getHost(), ORDER_SERVICE.getMappedPort(8082));
     }
 
-    private <T> T queryForValue(
-            PostgreSQLContainer db,
-            String sql,
-            Long parameter,
-            Class<T> type
-    ) throws SQLException {
+    private <T> T queryForValue(PostgreSQLContainer db, String sql,
+                                Long parameter, Class<T> type) throws SQLException {
         try (Connection connection = DriverManager.getConnection(db.getJdbcUrl(), db.getUsername(), db.getPassword());
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
@@ -191,7 +187,7 @@ class OrderWorkflowE2ETest {
 
     @Test
     void shouldCompleteOrderWorkflow() throws Exception {
-        Long orderId = createOrder();
+        Long orderId = createOrder(1L, 2);
         await().atMost(Duration.ofSeconds(30)).pollInterval(Duration.ofMillis(500))
                 .untilAsserted(() -> assertThat(getOrderStatus(orderId)).isEqualTo("CONFIRMED"));
 
@@ -207,6 +203,28 @@ class OrderWorkflowE2ETest {
                 () -> assertThat(queryForValue(PAYMENT_DB,
                         "SELECT status FROM payments WHERE order_id = ?", orderId, String.class))
                         .isEqualTo("SUCCESS")
+        );
+    }
+
+    @Test
+    void shouldCancelOrderWhenStockIsInsufficient() throws Exception {
+        Long orderId = createOrder(3L, 100);
+
+        await().atMost(Duration.ofSeconds(30)).pollInterval(Duration.ofMillis(500))
+                .untilAsserted(() -> assertThat(getOrderStatus(orderId)).isEqualTo("CANCELLED"));
+
+        assertAll(
+                () -> assertThat(queryForValue(INVENTORY_DB,
+                        "SELECT available_quantity FROM stock WHERE product_id = ?", 3L, Integer.class))
+                        .isEqualTo(5),
+
+                () -> assertThat(queryForValue(INVENTORY_DB,
+                        "SELECT COUNT(*) FROM reservations WHERE order_id = ?", orderId, Long.class))
+                        .isZero(),
+
+                () -> assertThat(queryForValue(PAYMENT_DB,
+                        "SELECT COUNT(*) FROM payments WHERE order_id = ?", orderId, Long.class))
+                        .isZero()
         );
     }
 }

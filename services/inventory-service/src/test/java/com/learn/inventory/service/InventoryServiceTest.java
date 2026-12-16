@@ -1,5 +1,6 @@
 package com.learn.inventory.service;
 
+import com.learn.inventory.exception.InsufficientStockException;
 import com.learn.inventory.model.*;
 import com.learn.inventory.repo.ReservationRepo;
 import com.learn.inventory.repo.StockRepo;
@@ -87,9 +88,7 @@ public class InventoryServiceTest {
         when(reservationRepo.findByOrderId(orderId)).thenReturn(Optional.empty());
         when(stockRepo.reserve(eq(orderId), anyInt())).thenReturn(0);
 
-        assertThatThrownBy(() -> inventoryService.reserve(request))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Insufficient stock for product: " + productId);
+        assertThatThrownBy(() -> inventoryService.reserve(request)).isInstanceOf(InsufficientStockException.class);
 
         verifyNoMoreInteractions(reservationRepo);
         verifyNoMoreInteractions(stockRepo);

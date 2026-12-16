@@ -1,5 +1,6 @@
 package com.learn.inventory.service;
 
+import com.learn.inventory.exception.InsufficientStockException;
 import com.learn.inventory.model.*;
 import com.learn.inventory.repo.ReservationRepo;
 import com.learn.inventory.repo.StockRepo;
@@ -24,11 +25,13 @@ public class InventoryService {
         }
         Reservation reservation = Reservation.builder().orderId(request.orderId()).build();
 
-        //same locking order reduces risks of deadlocks
-        var items = request.items().stream().sorted(Comparator.comparing(ReservationItemRequest::productId)).toList();
+        //consistent locking order reduces risks of deadlocks
+        var items = request.items().stream()
+                .sorted(Comparator.comparing(ReservationItemRequest::productId))
+                .toList();
         for (var item : items) {
             int updated = stockRepo.reserve(item.productId(), item.quantity());
-            if (updated == 0) throw new IllegalStateException("Insufficient stock for product: " + item.productId());
+            if (updated == 0) throw new InsufficientStockException(item.productId(), item.quantity());
             ReservationItem reservationItem = ReservationItem.builder()
                     .stock(stockRepo.getReferenceById(item.productId()))
                     .quantity(item.quantity()).build();
@@ -43,7 +46,6 @@ public class InventoryService {
                 .orElseThrow(() -> new EntityNotFoundException("Reservation not found for order: " + orderId));
         if (reservation.getStatus() == Reservation.Status.RELEASED) return;
 
-        //consistent locking order reduces risks of deadlocks
         var items = reservation.getItems().stream()
                 .sorted(Comparator.comparing(item -> item.getStock().getProductId()))
                 .toList();

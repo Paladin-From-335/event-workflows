@@ -2,6 +2,7 @@ package com.learn.order.kafka.producer;
 
 import com.eventworkflows.contracts.commands.ProcessPayment;
 import com.eventworkflows.contracts.commands.ReserveInventory;
+import com.eventworkflows.contracts.events.order.OrderCancelled;
 import com.eventworkflows.contracts.events.order.OrderConfirmed;
 import com.eventworkflows.contracts.events.order.OrderCreated;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,10 @@ public class OrderProducer {
     }
 
     public void publishOrderConfirmed(OrderConfirmed event) {
+        publish("orders.events", event.getOrderId(), event);
+    }
+
+    public void publishOrderCancelled(OrderCancelled event) {
         publish("orders.events", event.getOrderId(), event);
     }
 

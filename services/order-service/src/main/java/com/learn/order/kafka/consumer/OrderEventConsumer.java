@@ -1,5 +1,6 @@
 package com.learn.order.kafka.consumer;
 
+import com.eventworkflows.contracts.events.inventory.InventoryReservationFailed;
 import com.eventworkflows.contracts.events.inventory.InventoryReserved;
 import com.eventworkflows.contracts.events.payment.PaymentSucceeded;
 import com.learn.order.kafka.mapper.OrderEventMapper;
@@ -26,6 +27,7 @@ public class OrderEventConsumer {
         switch (record.value()) {
             case InventoryReserved e -> handleInventoryReserved(e);
             case PaymentSucceeded e -> handlePaymentSucceeded(e);
+            case InventoryReservationFailed e -> handleInventoryReservationFailed(e);
             default -> log.debug("Ignoring event from topic={}", record.topic());
         }
     }
@@ -39,5 +41,14 @@ public class OrderEventConsumer {
         log.info("Payment succeeded for orderId={}", event.getOrderId());
         orderService.confirmOrder(event.getOrderId());
         orderProducer.publishOrderConfirmed(eventMapper.toOrderConfirmed(event.getOrderId()));
+    }
+
+    private void handleInventoryReservationFailed(InventoryReservationFailed event) {
+        Long orderId = event.getOrderId();
+        String reason = event.getData().getReason().toString();
+        log.info("Cancelling orderId={} due to inventory reservation rejection: {}", orderId, reason);
+
+        orderService.cancelOrder(orderId);
+        orderProducer.publishOrderCancelled(eventMapper.toOrderCancelled(orderId, reason));
     }
 }

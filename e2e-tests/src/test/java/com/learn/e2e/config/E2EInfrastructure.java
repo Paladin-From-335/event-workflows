@@ -22,11 +22,24 @@ public abstract class E2EInfrastructure {
                     "com.eventworkflows.contracts.events.inventory," +
                     "com.eventworkflows.contracts.events.payment";
 
+    @SuppressWarnings("resource")
     @Container
-    private static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("apache/kafka:4.4.0"))
+    private static final KafkaContainer KAFKA = new KafkaContainer(
+            DockerImageName.parse("apache/kafka:4.4.0")) {
+        @Override
+        public synchronized void start() {
+            if (isRunning()) {
+                return;
+            }
+            super.start();
+            KafkaTopicsInitializer.initialize(getBootstrapServers());
+        }
+    }
             .withNetwork(NETWORK)
-            .withListener("kafka:19092");
+            .withListener("kafka:19092")
+            .withEnv("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "false");
 
+    @SuppressWarnings("resource")
     @Container
     private static final GenericContainer<?> SCHEMA_REGISTRY = new GenericContainer<>(
             DockerImageName.parse("confluentinc/cp-schema-registry:8.4.1"))

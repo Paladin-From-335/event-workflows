@@ -18,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -92,7 +93,10 @@ public class OrderServiceIntegrationTest {
 
     @Test
     void cancelOrder() {
-        Order order = orderRepo.save(Order.builder().status(Order.Status.PENDING).build());
+        Order order = orderRepo.save(Order.builder()
+                .status(Order.Status.PENDING)
+                .createdAt(Instant.now())
+                .build());
 
         orderService.cancelOrder(order.getId());
         Order persistedOrder = orderRepo.findById(order.getId()).orElseThrow();

@@ -4,10 +4,7 @@ import com.eventworkflows.contracts.commands.ProcessPayment;
 import com.eventworkflows.contracts.commands.ReservationItemData;
 import com.eventworkflows.contracts.commands.ReserveInventory;
 import com.eventworkflows.contracts.commands.ReserveInventoryData;
-import com.eventworkflows.contracts.events.order.OrderConfirmed;
-import com.eventworkflows.contracts.events.order.OrderCreated;
-import com.eventworkflows.contracts.events.order.OrderCreatedData;
-import com.eventworkflows.contracts.events.order.OrderItemData;
+import com.eventworkflows.contracts.events.order.*;
 import com.learn.order.model.Order;
 import org.springframework.stereotype.Component;
 
@@ -62,6 +59,15 @@ public class OrderEventMapper {
                 .setEventId(UUID.randomUUID())
                 .setOrderId(orderId)
                 .setOccurredAt(Instant.now())
+                .build();
+    }
+
+    public OrderCancelled toOrderCancelled(Long orderId, String reason) {
+        return OrderCancelled.newBuilder()
+                .setEventId(UUID.randomUUID())
+                .setOrderId(orderId)
+                .setOccurredAt(Instant.now())
+                .setData(OrderCancelledData.newBuilder().setReason(reason).build())
                 .build();
     }
 }

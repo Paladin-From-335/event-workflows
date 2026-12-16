@@ -43,6 +43,15 @@ public class OrderService {
         order.setStatus(Order.Status.CONFIRMED);
     }
 
+    @Transactional
+    public void cancelOrder(Long orderId) {
+        Order order = getOrderById(orderId);
+        if (order.getStatus() != Order.Status.PENDING) {
+            throw new IllegalStateException("Cannot cancel order with status: " + order.getStatus());
+        }
+        order.setStatus(Order.Status.CANCELLED);
+    }
+
 
     public Order getOrderById(Long id) {
         return orderRepo.findById(id).orElseThrow(() -> new EntityNotFoundException("Order not found: " + id));

@@ -25,8 +25,10 @@ public class InventoryService {
         }
         Reservation reservation = Reservation.builder().orderId(request.orderId()).build();
 
-        //same locking order reduces risks of deadlocks
-        var items = request.items().stream().sorted(Comparator.comparing(ReservationItemRequest::productId)).toList();
+        //consistent locking order reduces risks of deadlocks
+        var items = request.items().stream()
+                .sorted(Comparator.comparing(ReservationItemRequest::productId))
+                .toList();
         for (var item : items) {
             int updated = stockRepo.reserve(item.productId(), item.quantity());
             if (updated == 0) throw new InsufficientStockException(item.productId(), item.quantity());
@@ -44,7 +46,6 @@ public class InventoryService {
                 .orElseThrow(() -> new EntityNotFoundException("Reservation not found for order: " + orderId));
         if (reservation.getStatus() == Reservation.Status.RELEASED) return;
 
-        //consistent locking order reduces risks of deadlocks
         var items = reservation.getItems().stream()
                 .sorted(Comparator.comparing(item -> item.getStock().getProductId()))
                 .toList();

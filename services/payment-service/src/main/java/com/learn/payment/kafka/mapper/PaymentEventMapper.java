@@ -1,5 +1,7 @@
 package com.learn.payment.kafka.mapper;
 
+import com.eventworkflows.contracts.events.payment.PaymentFailed;
+import com.eventworkflows.contracts.events.payment.PaymentFailedData;
 import com.eventworkflows.contracts.events.payment.PaymentSucceeded;
 import com.eventworkflows.contracts.events.payment.PaymentSucceededData;
 import com.learn.payment.model.Payment;
@@ -17,6 +19,15 @@ public class PaymentEventMapper {
                 .setOrderId(payment.getOrderId())
                 .setOccurredAt(Instant.now())
                 .setData(PaymentSucceededData.newBuilder().setPaymentId(payment.getId()).build())
+                .build();
+    }
+
+    public PaymentFailed toPaymentFailed(Payment payment, String reason) {
+        return PaymentFailed.newBuilder()
+                .setEventId(UUID.randomUUID())
+                .setOrderId(payment.getOrderId())
+                .setOccurredAt(Instant.now())
+                .setData(PaymentFailedData.newBuilder().setPaymentId(payment.getId()).setReason(reason).build())
                 .build();
     }
 }

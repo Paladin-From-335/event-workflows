@@ -31,8 +31,10 @@ public class PaymentCommandConsumer {
     private void handleProcessPayment(ProcessPayment command) {
         log.info("ProcessPayment received: orderId={}", command.getOrderId());
         Payment payment = paymentService.charge(command.getOrderId());
-        if (payment.getStatus() == Payment.Status.SUCCESS) {
-            paymentProducer.publishPaymentSucceeded(eventMapper.toPaymentSucceeded(payment));
+        switch (payment.getStatus()) {
+            case SUCCESS -> paymentProducer.publishPaymentSucceeded(eventMapper.toPaymentSucceeded(payment));
+            case FAILED -> paymentProducer.publishPaymentFailed(eventMapper.toPaymentFailed(payment, "Simulated payment failure"));
+            default -> throw new IllegalStateException("Unsupported payment status: " + payment.getStatus());
         }
     }
 }
